@@ -53,7 +53,8 @@ body.bp .seg{border-color:#ffffff40}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff}
 .seg button:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}
 .fail{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:1}
-@media (max-width:720px){.ttl small{display:none}.dock{bottom:auto;top:calc(60px + env(safe-area-inset-top))}.dock input{width:110px}.tblock{display:none!important}.info{left:12px;right:12px;width:auto}.bar .hide-s{display:none}}
+.ic[aria-pressed=true] .no,.ic[aria-pressed=false] .yes{display:none}
+@media (max-width:720px){.ic span,.my{display:none}.ic{padding:8px 10px}.bar{gap:6px;padding-left:8px;padding-right:8px}.bar .btn{font-size:12px;padding:8px 9px;white-space:nowrap}.ttl{font-size:14px;white-space:nowrap}.ttl small{display:none}.dock{bottom:auto;top:calc(60px + env(safe-area-inset-top))}.dock input{width:110px}.tblock{display:none!important}.info{left:12px;right:12px;width:auto}.bar .hide-s{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
@@ -61,15 +62,16 @@ body.bp .seg{border-color:#ffffff40}
 <canvas id="c" aria-label="A 3D white Chevrolet Bolt EUV you can rotate, explode and cut open"></canvas>
 <div class="fail" id="fail">The 3D view needs WebGL and a connection to load Three.js.</div>
 <nav class="bar">
-  <div class="ttl">My Bolt EUV<small>2023 LT · white · 3D machine</small></div>
+  <div class="ttl"><span class="my">My </span>Bolt EUV<small>2023 LT · white · 3D machine</small></div>
   <span class="sp"></span>
+  <button class="btn ic" id="sound" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="yes" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="no" d="m17 9.5 5 5m0-5-5 5"/></svg><span>Sound</span></button>
+  <button class="btn ic" id="music" type="button" aria-pressed="false" aria-label="Music"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/><path class="no" d="M3 3l18 18"/></svg><span>Music</span></button>
   <a class="btn" href="mimic/">Power flow →</a>
   <button class="btn" id="bp" type="button" aria-pressed="false">Blueprint</button>
 </nav>
 <div class="dock">
   <label>Explode <input id="ex" type="range" min="0" max="1" step="0.01" value="0" aria-label="Explode the car"></label>
   <button class="btn" id="cut" type="button" aria-pressed="false">Cut open</button>
-  <button class="btn" id="sound" type="button" aria-pressed="false">Sound off</button>
   <div class="seg" id="mode" role="group" aria-label="What the car is doing"><button type="button" data-m="park" aria-pressed="false">Park</button><button type="button" data-m="drive" aria-pressed="true">Drive</button><button type="button" data-m="regen" aria-pressed="false">Regen</button><button type="button" data-m="charge" aria-pressed="false">Charge</button></div>
 </div>
 <div class="info" id="info"><div class="cnt"><span id="cnt">— parts</span><span id="st">driving</span></div><h2 id="pn">Tap any part</h2><p id="pd"></p></div>

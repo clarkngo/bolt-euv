@@ -253,12 +253,12 @@ select(null);
 const tog=(id,fn)=>{const b=$(id);b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);fn(v)}};
 tog('bp',v=>{bp=v;document.body.classList.toggle('bp',v);applyMats()});
 tog('cut',v=>{cut=v;applyMats()});
-/* ---------- sound: an imaginary speed that builds in Drive and falls in Regen ---------- */
-let vs=0;const snd=boltSoundToggle($('sound'),s=>mode==='charge'?s.plug():s.start());
-function hear(dt){const a=snd.s;if(!a||!a.on)return;const want={drive:13.4,regen:2.2,park:0,charge:0}[mode],d=clamp(want-vs,-(mode==='regen'?2.2:5)*dt,2.4*dt);vs+=d;
- const acc=dt?d/dt:0;a.set({v:vs,pm:mode==='drive'?4+acc*vs*2:mode==='regen'?Math.min(0,acc*vs*1.6):0,pin:mode==='charge'?11.5:0})}
+/* ---------- sound: an imaginary parking-lot speed, where the Bolt's hum can be heard ---------- */
+let vs=0;const snd=boltAudio($('sound'),$('music'),s=>mode==='charge'?s.plug():s.start());
+function hear(dt){const a=snd.s;if(!a||!a.on)return;const want={drive:4.5,regen:1.5,park:0,charge:0}[mode],d=clamp(want-vs,-(mode==='regen'?1:4)*dt,1.5*dt);vs+=d;
+ a.set({v:vs,pin:mode==='charge'?11.5:0})}
 const ST={park:'parked',drive:'driving',regen:'slowing down',charge:'charging'};
-document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const was=mode;mode=b.dataset.m;if(snd.s?.on&&was!==mode){if(mode==='charge'){vs=0;snd.s.plug()}else if(was==='charge')snd.s.unplug();if(mode==='regen'&&vs<6)vs=13.4}document.querySelectorAll('#mode button').forEach(o=>o.setAttribute('aria-pressed',o===b));$('st').textContent=ST[mode];flap.visible=mode!=='charge';port.position.z=mode==='charge'?0:-.045;applyMats()});
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const was=mode;mode=b.dataset.m;if(snd.s?.on&&was!==mode){if(mode==='charge'){vs=0;snd.s.plug()}else if(was==='charge')snd.s.unplug();if(mode==='regen'&&vs<4)vs=4.5}document.querySelectorAll('#mode button').forEach(o=>o.setAttribute('aria-pressed',o===b));$('st').textContent=ST[mode];flap.visible=mode!=='charge';port.position.z=mode==='charge'?0:-.045;applyMats()});
 $('ex').oninput=e=>{ex=+e.target.value};
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='b'||e.key==='B')$('bp').click();if(e.key==='Escape')select(null)});
 // tap to pick (ignore drags)

@@ -204,7 +204,7 @@ $$('#scen button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=SC[k]();scen=
 $('#tags').onchange=e=>svg.classList.toggle('nolabels',!e.target.checked);
 $('#truth').onchange=e=>svg.classList.toggle('truth',e.target.checked);
 $('#reset').onclick=()=>{reset();setSpeed(1)};
-const snd=boltSoundToggle($('#sound'),s=>S.plug?s.plug():s.start());
+const snd=boltAudio($('#sound'),$('#music'),s=>S.plug?s.plug():s.start());
 {const b=$('#horn'),on=v=>{if(v)snd.on(true);if(snd.s)snd.s.horn(v);b.classList.toggle('on',v)};b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);on(true)};b.onpointerup=b.onpointercancel=b.onblur=()=>on(false);b.oncontextmenu=e=>e.preventDefault();
  b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();on(true)}};b.onkeyup=()=>on(false)}
 
@@ -258,7 +258,7 @@ function render(dt){
  R.coilB.setAttribute('stroke',S.pbh?'#e2482f':'#7b8894');R.coilC.setAttribute('stroke',S.pch2>.1?'#e2482f':'#7b8894');R.flake.setAttribute('stroke',S.pch?'#2c8fe0':'#7b8894');
  set('dMot',fx(S.pm,0)+' kW');set('dInv',fx(S.volt||0,0)+' V');set('dSoc',fx(S.soc*100,0)+'%',S.soc<.1);set('dTb',tf(S.tb),S.tb<0||S.tb>45);set('dPb',fx(S.pb,S.pb<10&&S.pb>-10?1:0)+' kW');set('dCab',tf(S.tc));set('dRange',fx(dashR(),0)+' mi');const tr=trueR();set('dTrue','true '+tr);set('dTe',tf(S.te));set('dTp',tf(S.tb));set('dTh',tf(S.th));set('dPost',fx(S.pin,S.pin<10?1:0)+' kW');set('dLV',lvV()+' V');
  const a=snd.s;if(a&&a.on){if(S.plug!==R.plug0&&R.plug0!=null)S.plug?a.plug():a.unplug();if(S.done&&!R.done0)a.done();
-  a.set({v:S.v,pm:S.pm,pfr:S.pfr,pin:S.pin,dc:S.plug===3,air:S.pch2+S.pac,quiet:!speed||speed>10&&S.v>0})}R.plug0=S.plug;R.done0=S.done;
+  a.set({v:S.v,pfr:S.pfr,pin:S.pin,dc:S.plug===3,air:S.pch2+S.pac,quiet:!speed||speed>10&&S.v>0})}R.plug0=S.plug;R.done0=S.done;
 }
 let lastS='';
 function panels(){
