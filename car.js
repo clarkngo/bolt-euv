@@ -23,7 +23,7 @@ const mat={white:M(0xf6f7f8,.02,.24,1),black:M(0x191c1f,.1,.55,1),gloss:M(0x0d0f
  liner:M(0x24282c,.1,.9,1),seat:M(0x3d4247,.05,.85,1),trim:M(0x2a2e32,.1,.7,1),screen:M(0x0b1116,.2,.15,1,{emissive:0x2b7fc0,emissiveIntensity:.5}),pan:M(0x8b949c,.6,.5,1),
  tray:M(0x59636c,.65,.42,1),module:M(0x2f6f9f,.3,.45),cell:M(0xb9c3cb,.75,.3),steel:M(0xc4cad0,.9,.25),alu:M(0xa7aeb5,.8,.36),iron:M(0x3a3f45,.6,.55),tire:M(0x1a1b1d,0,.9),wheel:M(0xb9bec4,.85,.28),
  chrome:M(0xb9bec4,.85,.3,1),copper:M(0xc76b32,.9,.35),orange:M(0xf07a1a,.1,.5),box:M(0x6d7880,.6,.4),dark:M(0x24292e,.2,.7),coolO:M(0xe89a5a,.1,.25,0,{transparent:true,opacity:.85}),spring:M(0x2c5c8a,.4,.4)};
-const hiCache=new Map();const hiOf=m=>{if(!hiCache.has(m)){const h=m.clone();h.emissive=new THREE.Color(0xe0822f);h.emissiveIntensity=.55;h.userData.cut=m.userData.cut;ALL.push(h);hiCache.set(m,h)}return hiCache.get(m)};
+const hiCache=new Map();const hiOf=m=>{if(!hiCache.has(m)){const h=m.clone();h.emissive=new THREE.Color(0xe0822f);h.emissiveIntensity=.35;h.color.lerp(h.emissive,.6);h.userData.cut=m.userData.cut;ALL.push(h);hiCache.set(m,h)}return hiCache.get(m)};
 const flat=c=>[0,1].map(k=>{const x=new THREE.MeshBasicMaterial({color:c,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:THREE.DoubleSide});x.userData.cut=!!k;ALL.push(x);return x});
 const bpFill=flat(0x22558f),bpSel=flat(0x3a7cc6);
 const bpLine=[0,1].map(c=>{const x=new THREE.LineBasicMaterial({color:0xe9f2ff,transparent:true,opacity:.8});x.userData.cut=!!c;ALL.push(x);return x});
