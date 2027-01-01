@@ -9,6 +9,8 @@ My white 2023 Chevrolet Bolt EUV LT, drawn in code two ways.
 | [3D machine and blueprint](https://clarkngo.github.io/bolt-euv/) | The whole car built from Three.js parts. Turn it, explode it, cut it open to watch power run in Drive, Regen and Charge, or flip it to a blueprint with callouts and dimensions. |
 | [Power-flow mimic](https://clarkngo.github.io/bolt-euv/mimic/) | A live cutaway you can drive, brake, heat and plug in, with four scenarios: city blocks, winter highway, downhill on a full battery, and a cold fast charge. |
 
+Both pages have sound, off until you turn it on: motor and gear whine, the pedestrian hum the Bolt makes below 14 mph, tires and wind, brakes, contactors, the plug-in horn chirp and a horn. It is all synthesized in [`sound.js`](sound.js) with Web Audio, not recorded from the car.
+
 The styles come from [Seawater Pump P-101A](https://clarkngo.github.io/animation-styles/pump-blueprint/) and [OWS-1 oily water separator](https://clarkngo.github.io/animation-styles/bilge-separator/) in [animation-styles](https://github.com/clarkngo/animation-styles).
 
 ## What is real and what is estimated

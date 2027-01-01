@@ -149,6 +149,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
     <p><b>What this is.</b> My white 2023 Chevrolet Bolt EUV LT, cut open and drawn like the process screens in a ship's control room. It shares its style with my <a href="https://clarkngo.github.io/animation-styles/bilge-separator/">oily water separator</a>.</p>
     <p><b>Published figures.</b> 65 kWh battery, 288 cells in 96 groups of three, 200 hp, 266 lb-ft, 247 miles EPA range, 11.5 kW AC and 55 kW DC charging. The heater sizes (7.5 kW cabin, 2.5 kW battery) and the three coolant loops come from write-ups of the Bolt EV, its sister car.</p>
     <p><b>Estimated.</b> Drag, charging taper, regen limits, temperatures and efficiency are believable but not measured from my car. Parts are drawn larger than life, and some are moved so you can see them.</p>
+    <p><b>Sound.</b> Made live in the browser, not recorded from my car. The motor pitch follows its real gearing. Like the Bolt, it hums to warn people below 14 mph and chirps its horn when you plug in.</p>
     <p>Not affiliated with General Motors or Chevrolet.</p>
   </div></details>
 </header>
@@ -171,7 +172,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
     <div class="card pad">
       <h3>Driver's seat</h3>
       <div class="row"><span class="k">Pedal</span><label class="sl"><input type="range" id="pedal" min="0" max="100" value="0" aria-label="Accelerator pedal"><b id="pedalV">0%</b></label></div>
-      <div class="row"><span class="k">Slow down</span><button class="btn" id="paddle">Hold regen paddle</button><button class="btn" id="brake">Hold brake</button></div>
+      <div class="row"><span class="k">Slow down</span><button class="btn" id="paddle">Hold regen paddle</button><button class="btn" id="brake">Hold brake</button><button class="btn" id="horn">Horn</button></div>
       <div class="row"><span class="k">One-pedal</span><button class="btn" id="opd" aria-pressed="true">On</button></div>
       <div class="row"><span class="k">Hill</span><div class="seg" id="grade"><button data-v="-6">Down</button><button data-v="0">Flat</button><button data-v="6">Up</button></div></div>
       <div class="row"><span class="k">Climate</span><button class="btn" id="hvac" aria-pressed="true">On · 70°F</button></div>
@@ -197,6 +198,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
     <div class="card pad"><h3>Where the energy went</h3><div id="book"></div></div>
   </section>
 </main>
+<script src="../sound.js"></script>
 <script src="mimic.js"></script>
 </body>
 </html>

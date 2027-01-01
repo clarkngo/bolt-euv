@@ -204,8 +204,9 @@ $$('#scen button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=SC[k]();scen=
 $('#tags').onchange=e=>svg.classList.toggle('nolabels',!e.target.checked);
 $('#truth').onchange=e=>svg.classList.toggle('truth',e.target.checked);
 $('#reset').onclick=()=>{reset();setSpeed(1)};
-let au=null;$('#sound').onclick=e=>{if(!au){const c=new(window.AudioContext||window.webkitAudioContext)(),g=c.createGain(),o=c.createOscillator(),o2=c.createOscillator(),l=c.createBiquadFilter();g.gain.value=0;o.type='triangle';o2.type='sine';l.type='lowpass';l.frequency.value=1800;o.connect(l);o2.connect(l);l.connect(g);g.connect(c.destination);o.start();o2.start();au={c,g,o,o2,on:false}}
- au.on=!au.on;au.c.resume();e.target.textContent=au.on?'Sound on':'Sound off';e.target.setAttribute('aria-pressed',au.on)};
+const snd=boltSoundToggle($('#sound'),s=>S.plug?s.plug():s.start());
+{const b=$('#horn'),on=v=>{if(v)snd.on(true);if(snd.s)snd.s.horn(v);b.classList.toggle('on',v)};b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);on(true)};b.onpointerup=b.onpointercancel=b.onblur=()=>on(false);b.oncontextmenu=e=>e.preventDefault();
+ b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();on(true)}};b.onkeyup=()=>on(false)}
 
 /* ---------- inspector ---------- */
 const kw=v=>fx(v)+' kW',tf=c=>fx(F(c),0)+'°F';
@@ -256,7 +257,8 @@ function render(dt){
  R.air.setAttribute('opacity',S.pch2>.1||S.pac>.1?.8:0);R.air.setAttribute('stroke',S.pch2>.1?'#d9683a':'#3b8fd6');
  R.coilB.setAttribute('stroke',S.pbh?'#e2482f':'#7b8894');R.coilC.setAttribute('stroke',S.pch2>.1?'#e2482f':'#7b8894');R.flake.setAttribute('stroke',S.pch?'#2c8fe0':'#7b8894');
  set('dMot',fx(S.pm,0)+' kW');set('dInv',fx(S.volt||0,0)+' V');set('dSoc',fx(S.soc*100,0)+'%',S.soc<.1);set('dTb',tf(S.tb),S.tb<0||S.tb>45);set('dPb',fx(S.pb,S.pb<10&&S.pb>-10?1:0)+' kW');set('dCab',tf(S.tc));set('dRange',fx(dashR(),0)+' mi');const tr=trueR();set('dTrue','true '+tr);set('dTe',tf(S.te));set('dTp',tf(S.tb));set('dTh',tf(S.th));set('dPost',fx(S.pin,S.pin<10?1:0)+' kW');set('dLV',lvV()+' V');
- if(au){const t=au.c.currentTime,v=S.v;au.g.gain.setTargetAtTime(au.on&&speed&&speed<=10&&v>.2?.008+.03*Math.min(1,Math.abs(S.pm)/60):0,t,.08);au.o.frequency.setTargetAtTime(70+v*26,t,.05);au.o2.frequency.setTargetAtTime(140+v*52.5,t,.05)}
+ const a=snd.s;if(a&&a.on){if(S.plug!==R.plug0&&R.plug0!=null)S.plug?a.plug():a.unplug();if(S.done&&!R.done0)a.done();
+  a.set({v:S.v,pm:S.pm,pfr:S.pfr,pin:S.pin,dc:S.plug===3,air:S.pch2+S.pac,quiet:!speed||speed>10&&S.v>0})}R.plug0=S.plug;R.done0=S.done;
 }
 let lastS='';
 function panels(){

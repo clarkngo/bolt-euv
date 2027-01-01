@@ -253,8 +253,12 @@ select(null);
 const tog=(id,fn)=>{const b=$(id);b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);fn(v)}};
 tog('bp',v=>{bp=v;document.body.classList.toggle('bp',v);applyMats()});
 tog('cut',v=>{cut=v;applyMats()});
+/* ---------- sound: an imaginary speed that builds in Drive and falls in Regen ---------- */
+let vs=0;const snd=boltSoundToggle($('sound'),s=>mode==='charge'?s.plug():s.start());
+function hear(dt){const a=snd.s;if(!a||!a.on)return;const want={drive:13.4,regen:2.2,park:0,charge:0}[mode],d=clamp(want-vs,-(mode==='regen'?2.2:5)*dt,2.4*dt);vs+=d;
+ const acc=dt?d/dt:0;a.set({v:vs,pm:mode==='drive'?4+acc*vs*2:mode==='regen'?Math.min(0,acc*vs*1.6):0,pin:mode==='charge'?11.5:0})}
 const ST={park:'parked',drive:'driving',regen:'slowing down',charge:'charging'};
-document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(o=>o.setAttribute('aria-pressed',o===b));$('st').textContent=ST[mode];flap.visible=mode!=='charge';port.position.z=mode==='charge'?0:-.045;applyMats()});
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{const was=mode;mode=b.dataset.m;if(snd.s?.on&&was!==mode){if(mode==='charge'){vs=0;snd.s.plug()}else if(was==='charge')snd.s.unplug();if(mode==='regen'&&vs<6)vs=13.4}document.querySelectorAll('#mode button').forEach(o=>o.setAttribute('aria-pressed',o===b));$('st').textContent=ST[mode];flap.visible=mode!=='charge';port.position.z=mode==='charge'?0:-.045;applyMats()});
 $('ex').oninput=e=>{ex=+e.target.value};
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='b'||e.key==='B')$('bp').click();if(e.key==='Escape')select(null)});
 // tap to pick (ignore drags)
@@ -273,7 +277,7 @@ function frame(){const dt=Math.min(clock.getDelta(),.05);
  const prev=shown;shown+=(ex-shown)*Math.min(1,dt*8);if(Math.abs(shown-prev)>1e-4){const o=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));o.radius*=(1+.5*shown)/(1+.5*prev);o.phi=clamp(o.phi-.32*(shown-prev),.1,Math.PI-.1);cam.position.setFromSpherical(o).add(ctl.target)}
  PARTS.forEach(p=>{p.position.copy(p.userData.ex).multiplyScalar(shown);p.userData.pair?.forEach(t=>t.o.position.z=t.z+t.k*p.userData.sideEx*shown)});
  if(!RM&&(mode==='drive'||mode==='regen'))wheels.forEach(w=>w.rotation.z+=dt*(mode==='drive'?5:2.6));
- spark.visible=mode!=='park'&&shown<.03;if(spark.visible)flow(RM?0:dt);
+ hear(dt);spark.visible=mode!=='park'&&shown<.03;if(spark.visible)flow(RM?0:dt);
  const dm=bp&&shown<.03;dimG.visible=dm;document.body.classList.toggle('dims',dm);
  ctl.update();R.render(S,cam);
  if(bp){tags.forEach(({p,el})=>{el.style.opacity=cut||shown>.3||OUTER.includes(p.userData.no)?1:0;place(el,...where(p))});DIMS.forEach(d=>place(d.el,d.p.x,d.p.y,d.p.z))}

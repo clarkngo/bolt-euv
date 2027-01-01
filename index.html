@@ -69,11 +69,13 @@ body.bp .seg{border-color:#ffffff40}
 <div class="dock">
   <label>Explode <input id="ex" type="range" min="0" max="1" step="0.01" value="0" aria-label="Explode the car"></label>
   <button class="btn" id="cut" type="button" aria-pressed="false">Cut open</button>
+  <button class="btn" id="sound" type="button" aria-pressed="false">Sound off</button>
   <div class="seg" id="mode" role="group" aria-label="What the car is doing"><button type="button" data-m="park" aria-pressed="false">Park</button><button type="button" data-m="drive" aria-pressed="true">Drive</button><button type="button" data-m="regen" aria-pressed="false">Regen</button><button type="button" data-m="charge" aria-pressed="false">Charge</button></div>
 </div>
 <div class="info" id="info"><div class="cnt"><span id="cnt">— parts</span><span id="st">driving</span></div><h2 id="pn">Tap any part</h2><p id="pd"></p></div>
 <div class="tblock" id="tb"><div><span>BOLT EUV LT · 2023</span><span>SHEET 1/2</span></div><div><span>FINISH</span><span>WHITE</span></div><div><span>DRIVE</span><span>FWD · 200 HP · 266 LB-FT</span></div><div><span>BATTERY</span><span>65 KWH · 288 CELLS</span></div><div><span>EPA RANGE</span><span>247 MI</span></div><div><span>PARTS</span><span id="tbn">—</span></div><div><span>SCALE</span><span>NTS</span></div></div>
 <div class="selname" id="sel"></div>
+<script src="sound.js"></script>
 <script type="module" src="car.js"></script>
 </body>
 </html>
