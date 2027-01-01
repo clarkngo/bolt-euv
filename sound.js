@@ -74,12 +74,15 @@ window.BoltMusic=class{
   if(k===0||k===8){const o=this.c.createOscillator(),g=this.c.createGain();o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(44,t+.12);g.gain.setValueAtTime(.34,t);g.gain.exponentialRampToValueAtTime(.0005,t+.26);o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+.3)}
   if(k===4||k===12)this.hit(t,1700,.8,.12,.14);if(k%4===2)this.hit(t,7500,1.2,.06,.05)}
 };
-/* The Sound and Music buttons. Your choice carries over between the two pages; browsers only allow
-   audio after a tap or key press, so a remembered choice starts on the first one. */
-window.boltAudio=(sb,mb,make)=>{let s=null,m=null;const keep=(k,v)=>{try{localStorage.setItem('bolt-'+k,v?1:0)}catch{}},kept=k=>{try{return localStorage.getItem('bolt-'+k)==='1'}catch{return false}};
+/* The Sound and Music buttons. Sound is on unless you turn it off; music waits to be asked. Your choice
+   carries over between the two pages. Most browsers hold audio until a tap or key press, so it starts on the first one,
+   or right away where the browser allows it. The buttons show what is really playing. */
+window.boltAudio=(sb,mb,make)=>{let s=null,m=null;const keep=(k,v)=>{try{localStorage.setItem('bolt-'+k,v?1:0)}catch{}},kept=k=>{let v=null;try{v=localStorage.getItem('bolt-'+k)}catch{}return v===null?k==='sound':v==='1'};
  const mark=(b,n,v)=>{b.setAttribute('aria-pressed',v);b.title=n+(v?' is on':' is off')};
  const get=()=>{if(!s){s=new window.BoltSound();m=new window.BoltMusic(s);document.addEventListener('visibilitychange',()=>document.hidden?s.c.suspend():(s.on||m.on)&&s.c.resume())}return s};
  const api={get s(){return s},get m(){return m},on(v){get();const was=s.on;s.enable(v);mark(sb,'Sound',v);keep('sound',v);if(v&&!was)make(s)},music(v){get();m.enable(v);mark(mb,'Music',v);keep('music',v)}};
  sb.addEventListener('click',()=>api.on(!s?.on));mb.addEventListener('click',()=>api.music(!m?.on));mark(sb,'Sound',false);mark(mb,'Music',false);
- if(kept('sound')||kept('music')){const ev=['click','keydown'],go=e=>{ev.forEach(x=>removeEventListener(x,go,true));if(e.target.closest?.('#sound,#music'))return;if(kept('sound'))api.on(true);if(kept('music'))api.music(true)};ev.forEach(x=>addEventListener(x,go,true))}
+ if(kept('sound')||kept('music')){const ev=['pointerup','click','keydown'];let waiting=true;
+  const go=e=>{if(!waiting)return;waiting=false;ev.forEach(x=>removeEventListener(x,go,true));const hit=q=>e?.target.closest?.(q);if(kept('sound')&&!hit('#sound'))api.on(true);if(kept('music')&&!hit('#music'))api.music(true)};
+  ev.forEach(x=>addEventListener(x,go,true));const c=get().c,ok=()=>c.state==='running'&&go();c.addEventListener('statechange',ok);setTimeout(ok)}
  return api};
