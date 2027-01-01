@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Bolt EUV · 3D machine and blueprint</title>
+<meta name="description" content="My white 2023 Chevrolet Bolt EUV LT, built part by part in the browser. Turn it, explode it, cut it open to watch the power flow, or flip it into a blueprint with numbered callouts.">
+<meta property="og:title" content="My Bolt EUV · 3D machine and blueprint">
+<meta property="og:description" content="A white 2023 Bolt EUV LT you can explode, cut open and flip into a blueprint.">
+<meta property="og:url" content="https://clarkngo.github.io/bolt-euv/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231d4b86'/><path d='M18 4 8 18h7l-2 10 11-15h-7z' fill='%23fff'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--fg:#1f2428;--mut:#5c656d;--acc:#e0822f;--card:#ffffffee}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;color:var(--fg);background:radial-gradient(ellipse at 50% 40%,#e3e8ec,#b4bec7 90%)}
+body.bp{--fg:#e9f2ff;--mut:#a9c4e6;--card:#173f73ee;background-color:#1d4b86;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.bar{position:fixed;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;z-index:4;pointer-events:none}
+.bar>*{pointer-events:auto}
+.btn{font:600 13px 'IBM Plex Sans',sans-serif;color:var(--fg);background:var(--card);border:1px solid #0002;border-radius:8px;padding:8px 12px;min-height:40px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 1px 3px #0002}
+body.bp .btn{border-color:#ffffff40}
+.btn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ttl{font:600 15px 'IBM Plex Sans';margin:0 6px}
+.ttl small{display:block;font:400 12px 'IBM Plex Mono',monospace;color:var(--mut)}
+.sp{margin-left:auto}
+.dock{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 24px)}
+.dock label{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid #0002;border-radius:8px;padding:6px 12px;min-height:40px;font:600 13px 'IBM Plex Sans'}
+body.bp .dock label{border-color:#ffffff40}
+.dock input{width:140px;accent-color:var(--acc)}
+.info{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;width:min(340px,calc(100vw - 24px));background:var(--card);border:1px solid #0002;border-radius:10px;padding:12px 14px;box-shadow:0 4px 18px #0002}
+body.bp .info{border-color:#ffffff40}
+.info .cnt{font:600 12px 'IBM Plex Mono',monospace;color:var(--mut);display:flex;justify-content:space-between}
+.info h2{margin:4px 0 2px;font:600 16px 'IBM Plex Sans'}
+.info p{margin:0;color:var(--fg);opacity:.85}
+.info a{color:inherit}
+.tag{position:fixed;z-index:3;transform:translate(-50%,-50%);pointer-events:none;font:600 12px 'IBM Plex Mono',monospace;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#1d4b86;border:1.5px solid #fff;transition:opacity .2s}
+body:not(.bp) .tag{display:none}
+.tag.on{background:var(--acc);color:#fff;border-color:#fff}
+.tblock{position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top));z-index:3;font:400 11px/1.5 'IBM Plex Mono',monospace;color:#e9f2ff;border:1.5px solid #e9f2ffaa;display:none;min-width:250px}
+body.bp .tblock{display:block}
+.tblock div{border-top:1px solid #e9f2ff55;padding:3px 8px;display:flex;justify-content:space-between;gap:16px}
+.tblock div:first-child{border-top:0;font-weight:600;font-size:12px}
+.selname{position:fixed;z-index:3;pointer-events:none;transform:translate(-50%,-140%);font:600 12px 'IBM Plex Mono',monospace;background:var(--acc);color:#fff;padding:3px 8px;border-radius:6px;white-space:nowrap;display:none}
+.dim{position:fixed;z-index:2;transform:translate(-50%,-50%);pointer-events:none;font:600 12px 'IBM Plex Mono',monospace;color:#fff;background:#1d4b86;padding:1px 6px;display:none;white-space:nowrap}
+body.bp.dims .dim{display:block}
+.seg{display:inline-flex;border:1px solid #0002;border-radius:8px;overflow:hidden;background:var(--card);box-shadow:0 1px 3px #0002}
+body.bp .seg{border-color:#ffffff40}
+.seg button{border:0;background:none;color:var(--fg);font:600 13px 'IBM Plex Sans',sans-serif;min-height:38px;padding:8px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:-3px}
+.fail{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:1}
+@media (max-width:720px){.ttl small{display:none}.dock{bottom:auto;top:calc(60px + env(safe-area-inset-top))}.dock input{width:110px}.tblock{display:none!important}.info{left:12px;right:12px;width:auto}.bar .hide-s{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="A 3D white Chevrolet Bolt EUV you can rotate, explode and cut open"></canvas>
+<div class="fail" id="fail">The 3D view needs WebGL and a connection to load Three.js.</div>
+<nav class="bar">
+  <div class="ttl">My Bolt EUV<small>2023 LT · white · 3D machine</small></div>
+  <span class="sp"></span>
+  <a class="btn" href="mimic/">Power flow →</a>
+  <button class="btn" id="bp" type="button" aria-pressed="false">Blueprint</button>
+</nav>
+<div class="dock">
+  <label>Explode <input id="ex" type="range" min="0" max="1" step="0.01" value="0" aria-label="Explode the car"></label>
+  <button class="btn" id="cut" type="button" aria-pressed="false">Cut open</button>
+  <div class="seg" id="mode" role="group" aria-label="What the car is doing"><button type="button" data-m="park" aria-pressed="false">Park</button><button type="button" data-m="drive" aria-pressed="true">Drive</button><button type="button" data-m="regen" aria-pressed="false">Regen</button><button type="button" data-m="charge" aria-pressed="false">Charge</button></div>
+</div>
+<div class="info" id="info"><div class="cnt"><span id="cnt">— parts</span><span id="st">driving</span></div><h2 id="pn">Tap any part</h2><p id="pd"></p></div>
+<div class="tblock" id="tb"><div><span>BOLT EUV LT · 2023</span><span>SHEET 1/2</span></div><div><span>FINISH</span><span>WHITE</span></div><div><span>DRIVE</span><span>FWD · 200 HP · 266 LB-FT</span></div><div><span>BATTERY</span><span>65 KWH · 288 CELLS</span></div><div><span>EPA RANGE</span><span>247 MI</span></div><div><span>PARTS</span><span id="tbn">—</span></div><div><span>SCALE</span><span>NTS</span></div></div>
+<div class="selname" id="sel"></div>
+<script type="module" src="car.js"></script>
+</body>
+</html>

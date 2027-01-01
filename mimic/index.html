@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Bolt EUV · power-flow mimic</title>
+<meta name="description" content="A live cutaway of my white 2023 Chevy Bolt EUV LT. Drive it, slow it with one pedal, plug it in or send it out in the cold, and watch where the power goes.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2312586b'/><path d='M18 4 8 18h7l-2 10 11-15h-7z' fill='%23fff'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#050e1a; --foam:#eef6f7; --brass:#c8a15a;
+  --bg:#f7f9f8; --panel:#fff; --panel-2:#f1f5f5; --ink:#0b1a26; --ink-soft:#3c5468; --muted:#6b8193; --line:#dbe6e6;
+  --accent:#12586b; --ok:#1f8a5b; --warn:#c98a12; --bad:#c23b3b; --info:#2c6fb3;
+  --sc-wall:#e6edf1; --sc-rib:#d8e1e7; --sc-disp:#13202b; --sc-disp-ink:#7ff0a8;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:'Space Grotesk',-apple-system,BlinkMacSystemFont,sans-serif;
+  --serif:'Fraunces',Georgia,serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--serif);margin:0;letter-spacing:-.01em;line-height:1.2}
+
+/* top bar */
+.topnav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:10px max(3vw,14px);background:rgba(5,14,26,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--foam);border-bottom:1px solid rgba(255,255,255,.08)}
+.topnav a.home{color:#c9d6de;text-decoration:none;font-size:14px;white-space:nowrap;padding:6px 10px;border-radius:999px}
+.topnav a.home:hover{background:rgba(255,255,255,.08)}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-weight:600;font-size:18px;white-space:nowrap}
+.brand svg{width:20px;height:20px;flex:none}
+.brand small{font-family:var(--sans);font-weight:400;font-size:13px;color:#93a9b8;margin-left:4px}
+.spacer{flex:1}
+details.about{position:relative}
+details.about summary{list-style:none;cursor:pointer;font-size:14px;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 14px;white-space:nowrap}
+details.about summary::-webkit-details-marker{display:none}
+details.about .pop{position:absolute;right:0;top:calc(100% + 10px);width:min(440px,92vw);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 22px 50px rgba(6,20,35,.3);padding:14px 16px;font-size:14px;line-height:1.5}
+details.about .pop p{margin:0 0 8px}
+details.about .pop p:last-child{margin:0}
+@media(max-width:640px){.brand small{display:none}.brand{font-size:16px}}
+
+main{max-width:1320px;margin:0 auto;padding:16px max(2.5vw,10px) 40px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -30px rgba(6,20,35,.45)}
+
+/* toolbar */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:12px 18px}
+.lbl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--panel);padding:7px 14px;cursor:pointer;border-left:1px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer;white-space:nowrap}
+.chk input{width:17px;height:17px;accent-color:var(--accent)}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:7px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.go{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.stop{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.on{background:color-mix(in srgb,var(--warn) 18%,var(--panel));border-color:var(--warn)}
+.clock{margin-left:auto;display:flex;align-items:baseline;gap:10px}
+.clock b{font:600 24px var(--mono);letter-spacing:.02em}
+
+/* scene */
+.scene-panel{padding:12px}
+.scroll{overflow-x:auto;border-radius:12px;-webkit-overflow-scrolling:touch}
+#scene{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+.swipe{display:none;font-size:12px;color:var(--muted);margin:6px 4px 0}
+@media(max-width:760px){#scene{min-width:820px}.swipe{display:block}}
+.status{margin:10px 2px 0;padding:10px 14px;border-radius:10px;background:var(--panel-2);font-size:15px}
+.status.trip{background:color-mix(in srgb,var(--bad) 12%,var(--panel));color:var(--bad);font-weight:600}
+.status.warn{background:color-mix(in srgb,var(--warn) 14%,var(--panel));color:#7a5208;font-weight:600}
+
+.sc-wall{fill:var(--sc-wall)} .sc-rib{fill:var(--sc-rib)}
+.sc-disp{fill:var(--sc-disp);stroke:#3b4a57;stroke-width:1}
+.sc-dtxt{fill:var(--sc-disp-ink);font:600 10.5px var(--mono);text-anchor:middle;dominant-baseline:central}
+.sc-dtxt.bad{fill:#ff6b6b}
+.sc-tag{fill:var(--ink-soft);font:600 10px var(--mono);text-anchor:middle}
+.sc-onbody{fill:#24313c;font:600 10px var(--mono);text-anchor:middle}
+.sc-name{fill:var(--muted);font:10px var(--sans);text-anchor:middle;letter-spacing:.05em}
+.sc-light{fill:#dfe8ee;font:600 10px var(--sans);text-anchor:middle;letter-spacing:.06em}
+.sc-truth{fill:var(--bad);font:600 10.5px var(--mono)}
+.sc-pipe{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s}
+.sc-pipe.thin{stroke-width:5}
+.sc-flow{fill:none;stroke:#fff;stroke-width:2.4;stroke-dasharray:5 11;stroke-linecap:round;opacity:0;pointer-events:none}
+.sc-flow.thin{stroke-width:1.6;stroke-dasharray:3 8}
+#scene.nolabels .tl{display:none}
+#scene:not(.truth) .truthonly{display:none}
+.sl{display:flex;align-items:center;gap:10px;flex:1;min-width:180px}
+.sl input{flex:1;accent-color:var(--accent)}
+.sl b{font:600 13px var(--mono);min-width:52px;text-align:right}
+.btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+#plug button{padding:7px 9px;white-space:nowrap;font-size:14px}
+.bars{display:grid;gap:7px;margin-top:4px}
+.bars div{display:grid;grid-template-columns:96px 1fr 74px;gap:8px;align-items:center}
+.bars i{display:block;height:9px;border-radius:5px;background:var(--c);min-width:2px}
+.bars span:last-child{text-align:right}
+.dev{cursor:pointer;outline:none}
+.dev:hover,.dev:focus-visible{filter:drop-shadow(0 0 3px rgba(200,161,90,.95))}
+.dev.sel{filter:drop-shadow(0 0 5px #c8a15a) drop-shadow(0 0 2px #c8a15a)}
+
+/* operator area */
+.ops{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.1fr);gap:14px}
+.ops2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.25fr);gap:14px}
+@media(max-width:1000px){.ops,.ops2{grid-template-columns:1fr 1fr}.ops>:last-child,.ops2>:last-child{grid-column:1/-1}}
+@media(max-width:640px){.ops,.ops2{grid-template-columns:1fr}}
+.pad{padding:14px 16px 16px}
+.pad h3{font-size:17px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.row .k{font:600 12px var(--mono);color:var(--ink-soft);min-width:84px}
+.note{font-size:13px;color:var(--muted);margin:2px 0 0}
+.scen{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scen button{text-align:left;border:1px solid var(--line);background:var(--panel-2);border-radius:12px;padding:9px 11px;cursor:pointer}
+.scen button b{display:block;font-size:14px}
+.scen button span{font-size:12px;color:var(--muted)}
+.scen button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.lesson{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--panel-2);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ro{background:var(--panel-2);border-radius:10px;padding:7px 10px;border:1px solid transparent}
+.ro small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ro b{font:600 16px var(--mono)}
+.ro.ok b{color:var(--ok)} .ro.warn{border-color:var(--warn)} .ro.warn b{color:var(--warn)} .ro.bad{border-color:var(--bad)} .ro.bad b{color:var(--bad)}
+.insp dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0;font-size:13px}
+.insp dt{color:var(--muted);font-family:var(--mono);font-size:12px}
+.insp dd{margin:0;font-family:var(--mono);font-size:12.5px}
+.insp p{margin:0;font-size:14px}
+.insp .tagname{font:600 13px var(--mono);color:var(--accent)}
+.log{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;font:12.5px var(--mono)}
+.log li{padding:5px 2px;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:46px 1fr;gap:8px}
+.log li.bad{color:var(--bad)} .log li.warn{color:#8a5d0a} .log li.ok{color:var(--ok)}
+.log time{color:var(--muted)}
+.orb{font:12.5px/1.6 var(--mono);background:#fbf8ef;border:1px solid #e6dcc3;border-radius:10px;padding:10px 12px}
+.orb .h{font-family:var(--serif);font-size:15px;margin-bottom:4px}
+.orb .r{display:grid;grid-template-columns:34px 1fr;gap:6px}
+.check{margin-top:10px;padding:9px 12px;border-radius:10px;font-size:13.5px;background:color-mix(in srgb,var(--ok) 10%,var(--panel));color:#155c3d}
+.check.bad{background:color-mix(in srgb,var(--bad) 11%,var(--panel));color:var(--bad)}
+.truthline{margin-top:8px;font-size:13.5px;color:var(--bad)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topnav">
+  <a class="home" href="../">← 3D car</a>
+  <div class="brand"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2 5 13.5h6L9.5 22 19 10h-6.5z"/></svg>Bolt EUV <small>2023 LT · power-flow mimic</small></div>
+  <span class="spacer"></span>
+  <details class="about"><summary>About</summary><div class="pop">
+    <p><b>What this is.</b> My white 2023 Chevrolet Bolt EUV LT, cut open and drawn like the process screens in a ship's control room. It shares its style with my <a href="https://clarkngo.github.io/animation-styles/bilge-separator/">oily water separator</a>.</p>
+    <p><b>Published figures.</b> 65 kWh battery, 288 cells in 96 groups of three, 200 hp, 266 lb-ft, 247 miles EPA range, 11.5 kW AC and 55 kW DC charging. The heater sizes (7.5 kW cabin, 2.5 kW battery) and the three coolant loops come from write-ups of the Bolt EV, its sister car.</p>
+    <p><b>Estimated.</b> Drag, charging taper, regen limits, temperatures and efficiency are believable but not measured from my car. Parts are drawn larger than life, and some are moved so you can see them.</p>
+    <p>Not affiliated with General Motors or Chevrolet.</p>
+  </div></details>
+</header>
+<main>
+  <section class="card toolbar" aria-label="Simulation controls">
+    <span class="lbl">Speed</span>
+    <div class="seg" id="speed"><button data-s="0" aria-pressed="false">Pause</button><button data-s="1" aria-pressed="true">1×</button><button data-s="10" aria-pressed="false">10×</button><button data-s="120" aria-pressed="false">120×</button></div>
+    <label class="chk"><input type="checkbox" id="tags" checked> Show labels</label>
+    <label class="chk"><input type="checkbox" id="truth"> Show true range</label>
+    <button class="btn" id="sound" aria-pressed="false">Sound off</button>
+    <button class="btn" id="reset">Reset car</button>
+    <div class="clock"><span class="lbl">Trip time</span><b id="clock">0:00:00</b></div>
+  </section>
+  <section class="card scene-panel" aria-label="Cutaway of the car">
+    <div class="scroll" id="scroll"><svg id="scene" viewBox="0 0 1200 730" role="group" aria-label="Cutaway of a white Bolt EUV: charge port, on-board charger, inverter, motor, battery, 12-volt system and the three coolant loops"></svg></div>
+    <p class="swipe">Swipe sideways to see the whole car.</p>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </section>
+  <section class="ops">
+    <div class="card pad">
+      <h3>Driver's seat</h3>
+      <div class="row"><span class="k">Pedal</span><label class="sl"><input type="range" id="pedal" min="0" max="100" value="0" aria-label="Accelerator pedal"><b id="pedalV">0%</b></label></div>
+      <div class="row"><span class="k">Slow down</span><button class="btn" id="paddle">Hold regen paddle</button><button class="btn" id="brake">Hold brake</button></div>
+      <div class="row"><span class="k">One-pedal</span><button class="btn" id="opd" aria-pressed="true">On</button></div>
+      <div class="row"><span class="k">Hill</span><div class="seg" id="grade"><button data-v="-6">Down</button><button data-v="0">Flat</button><button data-v="6">Up</button></div></div>
+      <div class="row"><span class="k">Climate</span><button class="btn" id="hvac" aria-pressed="true">On · 70°F</button></div>
+      <div class="row"><span class="k">Outside</span><label class="sl"><input type="range" id="amb" min="0" max="105" value="65" aria-label="Outside temperature in Fahrenheit"><b id="ambV">65°F</b></label></div>
+      <div class="row"><span class="k">Plug</span><div class="seg" id="plug"><button data-v="0">None</button><button data-v="1">120 V</button><button data-v="2">240 V</button><button data-v="3">DC fast</button></div></div>
+      <p class="note">The plug only connects when the car has stopped.</p>
+    </div>
+    <div class="card pad">
+      <h3>Scenarios</h3>
+      <div class="scen" id="scen">
+        <button data-k="city" aria-pressed="false"><b>City blocks</b><span>Stop and go on one pedal</span></button>
+        <button data-k="cold" aria-pressed="false"><b>Winter highway</b><span>70 mph at 15°F, heat on</span></button>
+        <button data-k="hill" aria-pressed="false"><b>Downhill, full battery</b><span>Nowhere to put the energy</span></button>
+        <button data-k="dcfc" aria-pressed="false"><b>Cold fast charge</b><span>A 55 kW plug, a frozen pack</span></button>
+      </div>
+      <div class="lesson" id="lesson"></div>
+    </div>
+    <div class="card pad"><h3>Readouts</h3><div class="tiles" id="tiles"></div></div>
+  </section>
+  <section class="ops2">
+    <div class="card pad insp" id="insp"><h3>Inspector</h3><p class="note">Click any part in the drawing to see what it does and what it reads.</p></div>
+    <div class="card pad"><h3>Event log</h3><ul class="log" id="log"></ul></div>
+    <div class="card pad"><h3>Where the energy went</h3><div id="book"></div></div>
+  </section>
+</main>
+<script src="mimic.js"></script>
+</body>
+</html>
