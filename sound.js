@@ -36,10 +36,10 @@ window.BoltSound=class{
   // the hum keeps its own pitch, plays even at a standstill in gear, and is gone by 20 mph
   const near=Math.max(0,Math.min(1,(20-mph)/6)),load=Math.min(1,Math.abs(pm)/55);
   to(this.hum.g,!quiet&&ready?.3*near*(.75+.25*Math.min(1,v/2)):0,.2);
-  // the rev climbs quickly at first, then levels off
+  // the rev stays under the hum: quiet, with only a slight climb that levels off
   const up=1-Math.exp(-v/11);
-  to(this.rev.r,.5+.42*up,.12);to(this.rev.g,go*Math.min(1,v/1.5)*(.05+.17*load)*(mph<25?1:Math.max(.25,1-(mph-25)/40)),.12);
-  to(this.whir.f,130+330*up,.12);to(this.whir.g,go*Math.min(1,v/2)*(.02+.085*load),.12);
+  to(this.rev.r,.5+.1*up,.12);to(this.rev.g,go*Math.min(1,v/1.5)*(.02+.06*load)*(mph<25?1:Math.max(.25,1-(mph-25)/40)),.12);
+  to(this.whir.f,140+80*up,.12);to(this.whir.g,go*Math.min(1,v/2)*(.008+.03*load),.12);
   to(this.road.g,go*Math.min(.3,v*.0085));to(this.road.fl.frequency,180+v*14);to(this.wind.g,go*Math.min(.16,v*v*.00016));
   to(this.rub.g,go*Math.min(.22,pfr*.012));
   to(this.charge.g,!quiet&&pin>0?.035+(dc?.03:0):0,.3);to(this.fan.g,!quiet&&pin>0?(dc?.07:pin>5?.03:.012):0,.6);
