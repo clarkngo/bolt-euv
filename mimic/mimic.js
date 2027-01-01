@@ -123,9 +123,11 @@ function reset(o={},msg='Car reset. Parked with 80% charge.'){
  S={t:0,v:0,pedal:0,opd:true,grade:0,hvac:true,ta:Cc(65),plug:0,soc:.8,tb:Cc(65),te:Cc(65),tc:Cc(65),th:Cc(65),pm:0,pb:0,pin:0,p12:.3,pac:0,pch:0,pbh:0,pch2:0,pfr:0,mi:0,eff:3.8,pav:0,vav:0,w:0,now:0,
   p1:false,p2:false,p3:false,rl:70,e:{drive:0,regen:0,climate:0,batt:0,aux:0,fric:0,chg:0,loss:0},x:0,rl0:false,lim:'',done:false,...o};
  hold.paddle=hold.brake=false;drv=null;scen=null;log.length=0;addLog(msg);$$('#scen button').forEach(b=>b.setAttribute('aria-pressed',false));
- $('#lesson').textContent='Push the pedal up to drive off, then let go and watch the arrows turn round. Or pick a scenario.';sync()}
+ $('#lesson').textContent='Press the pedal to drive off, then let go and watch the arrows turn round. Or pick a scenario.';sync()}
 const resist=()=>.5*1.22*.76*S.v*S.v+(S.v>.05||S.grade?MASS*9.81*.0095:0)*(S.v>.05?1:0)+MASS*9.81*S.grade/100;
 function dcLimit(){const T=[[0,50],[.05,55],[.52,55],[.56,40],[.66,38],[.7,25],[.8,23],[.86,16],[.95,9],[1,2]];let i=0;while(i<T.length-2&&S.soc>T[i+1][0])i++;const a=T[i],b=T[i+1];return a[1]+(b[1]-a[1])*lin(S.soc,a[0],b[0])}
+// one-pedal: where the pedal neither pushes nor slows. At a stop that is 0%, so any press moves the car; it rises to 20% by 20 mph
+const coastAt=()=>S.opd?.2*lin(S.v,0,9):0;
 function step(dt){
  S.t+=dt;if(drv)drv(S.t);
  // battery limits: little regen when nearly full or very cold
@@ -133,8 +135,8 @@ function step(dt){
  const limited=S.rl<35;if(limited!==S.rl0){S.rl0=limited;addLog(limited?`Regen limited to ${fx(S.rl,0)} kW: battery ${S.soc>.9?'nearly full':'cold'}.`:'Full regen is back.',limited?'warn':'ok')}
  // force asked for, in newtons
  let f=0,fr=0;
- if(!S.plug){const p=S.pedal/100;
-  if(S.opd)f=p>.2?(p-.2)/.8*7850:S.v>0?-(.2-p)/.2*3300*lin(S.v,0,1.5):0;else f=p*7850-(p<.02?500*lin(S.v,2,6):0);
+ if(!S.plug){const p=S.pedal/100,z=coastAt();
+  if(S.opd)f=p>z?(p-z)/(1-z)*7850:S.v>0?-(1-p/z)*3300*lin(S.v,0,1.5):0;else f=p*7850-(p<.02?500*lin(S.v,2,6):0);
   if(hold.paddle)f=Math.min(f,-3900*lin(S.v,.2,1.5));
   if(hold.brake)f=Math.min(f,-7000*lin(S.v,0,.8));
   if(S.want!=null)f=clamp(MASS*(S.want-S.v)*.7+resist(),-7000,7000);
@@ -142,10 +144,10 @@ function step(dt){
   const rmax=Math.min(4200,S.rl*1000/Math.max(S.v,1))*lin(S.v,.3,2);
   if(f<-rmax){const want=-f-rmax,asked=hold.brake||S.want!=null;fr=asked?want:0;f=-rmax}
  }
- const v0=S.v,a=(f-fr-resist())/MASS;S.v=Math.max(0,S.v+a*dt);if(S.v<.25&&S.pedal<=20&&S.want==null&&S.opd||S.plug)S.v=S.v<.25?0:S.v;if(S.want===0&&S.v<.3)S.v=0;
+ const v0=S.v,a=(f-fr-resist())/MASS;S.v=Math.max(0,S.v+a*dt);if(S.v<.25&&S.pedal<1&&S.want==null&&S.opd||S.plug)S.v=S.v<.25?0:S.v;if(S.want===0&&S.v<.3)S.v=0;
  if(!S.opd&&S.v<.05&&S.pedal<1)S.v=0;
  const vm=(v0+S.v)/2,pw=f*vm/1000;S.pm=Math.abs(pw)<.02?0:pw>0?pw/.9:pw*.88;S.pfr=fr*vm/1000;
- if(S.want!=null)S.pedal=Math.round(clamp(f>=0?20+f/7850*80:20+f/3300*20,0,100));
+ if(S.want!=null){const z=coastAt();S.pedal=Math.round(100*clamp(f>=0?z+f/7850*(1-z):z*(1+f/3300)))};
  const dmi=vm*dt/1609.34;S.mi+=dmi;S.x+=vm*dt;
  // climate: heat with a 7.5 kW coolant heater, cool with the compressor
  const q=.085*(S.ta-S.tc)+(S.ta>10?.5:.1);let hv=0;S.pch2=S.pac=0;
@@ -190,9 +192,17 @@ function setSpeed(s){speed=s;press('#speed',b=>+b.dataset.s===s)}
 function sync(){$('#opd').textContent=S.opd?'On':'Off';$('#opd').setAttribute('aria-pressed',S.opd);$('#hvac').textContent=S.hvac?'On · 70°F':'Off';$('#hvac').setAttribute('aria-pressed',S.hvac);press('#grade',b=>+b.dataset.v===S.grade);press('#plug',b=>+b.dataset.v===S.plug);$('#amb').value=Math.round(F(S.ta));$('#ambV').textContent=Math.round(F(S.ta))+'°F'}
 function manual(){if(S.want!=null||drv){S.want=null;drv=null;addLog('You have the wheel. Scenario driver off.')}}
 function unplug(){if(S.plug){S.plug=0;addLog('Unplugged.');sync()}}
-$('#pedal').oninput=e=>{manual();if(+e.target.value>0)unplug();S.pedal=+e.target.value;if(speed===0||speed===120)setSpeed(1)};
+/* The accelerator works like a foot: press and it goes down, let go and it springs back. "Keep pressed" leaves it where it is. */
+let foot=false,lift=false,drag=false,keep=false;
+const letUp=()=>{foot=drag=false;if(!keep)lift=true};
+function pedalMove(dt){if(!foot&&!lift)return;S.pedal=clamp(S.pedal+(foot?45:-500)*dt,0,100);if(!S.pedal)lift=false;$('#pedal').value=S.pedal;$('#pedalV').textContent=Math.round(S.pedal)+'%'}
+$('#pedal').onpointerdown=()=>{drag=true;foot=lift=false};
+for(const t of['pointerup','blur'])addEventListener(t,()=>drag&&letUp());
+$('#pedal').addEventListener('change',()=>drag&&letUp());
+$('#keep').onclick=()=>{keep=!keep;$('#keep').setAttribute('aria-pressed',keep);if(!keep)letUp()};
+$('#pedal').oninput=e=>{lift=false;manual();if(+e.target.value>0)unplug();S.pedal=+e.target.value;if(speed===0||speed===120)setSpeed(1)};
 const HOLD={};
-for(const id of['paddle','brake']){const b=$('#'+id),on=HOLD[id]=v=>{if(hold[id]===v)return;if(v){manual();S.pedal=0}hold[id]=v;b.classList.toggle('on',v)};
+for(const id of['paddle','brake']){const b=$('#'+id),on=HOLD[id]=v=>{if(hold[id]===v)return;if(v){manual();S.pedal=0;foot=lift=false}hold[id]=v;b.classList.toggle('on',v)};
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);on(true)};b.onpointerup=b.onpointercancel=b.onblur=()=>on(false);b.oncontextmenu=e=>e.preventDefault();
  b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();on(true)}};b.onkeyup=()=>on(false)}
 $('#opd').onclick=()=>{S.opd=!S.opd;addLog('One-pedal driving '+(S.opd?'on.':'off. The car now coasts when you lift.'));sync()};
@@ -211,14 +221,14 @@ const snd=boltAudio($('#sound'),$('#music'),s=>S.plug?s.plug():s.start());
 
 /* ---------- hotkeys: the same controls, by key ---------- */
 const slide=(id,v)=>{const e=$(id);e.value=v;e.oninput({target:e})};
-const pedalTo=v=>{v=clamp(v,0,100);if(v===0&&S.pedal===0&&S.want==null)return;slide('#pedal',v);$('#pedalV').textContent=v+'%'};
-const HOLDKEY={r:'paddle',b:'brake',h:'horn'},down=new Set();
-const STEP={w:()=>pedalTo(Math.round(S.pedal)+5),s:()=>pedalTo(Math.round(S.pedal)-5),'[':()=>slide('#amb',+$('#amb').value-5),']':()=>slide('#amb',+$('#amb').value+5)};
-const TAP={x:()=>pedalTo(0),o:()=>$('#opd').click(),c:()=>$('#hvac').click(),g:()=>{S.grade={'-6':0,0:6,6:-6}[S.grade]??0;sync()},v:()=>$('#side').offsetParent&&$('#side').click()};
+HOLD.go=v=>{if(!v)return foot&&letUp();manual();unplug();lift=false;foot=true;if(speed===0||speed===120)setSpeed(1)};
+const HOLDKEY={w:'go',s:'brake',b:'brake',r:'paddle',h:'horn'},down=new Set();
+const STEP={'[':()=>slide('#amb',+$('#amb').value-5),']':()=>slide('#amb',+$('#amb').value+5)};
+const TAP={x:()=>{if(S.pedal>0){manual();foot=false;lift=true}},k:()=>$('#keep').click(),o:()=>$('#opd').click(),c:()=>$('#hvac').click(),g:()=>{S.grade={'-6':0,0:6,6:-6}[S.grade]??0;sync()},v:()=>$('#side').offsetParent&&$('#side').click()};
 for(const n of[0,1,2,3])TAP[n]=()=>$(`#plug [data-v="${n}"]`).click();
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
  if(HOLDKEY[k]){if(!e.repeat&&!down.has(k)){down.add(k);HOLD[HOLDKEY[k]](true)}}else if(STEP[k])STEP[k]();else if(TAP[k]){if(!e.repeat)TAP[k]()}else return;e.preventDefault()});
-const letGo=k=>{if(down.delete(k))HOLD[HOLDKEY[k]](false)};
+const letGo=k=>{if(down.delete(k)&&![...down].some(x=>HOLDKEY[x]===HOLDKEY[k]))HOLD[HOLDKEY[k]](false)};
 addEventListener('keyup',e=>letGo(e.key.toLowerCase()));addEventListener('blur',()=>[...down].forEach(letGo));document.addEventListener('visibilitychange',()=>document.hidden&&[...down].forEach(letGo));
 
 /* ---------- view: driver's seat under the diagram or beside it ---------- */
@@ -280,7 +290,7 @@ function render(dt){
 }
 let lastS='';
 function panels(){
- $('#clock').textContent=hms(S.t);if(document.activeElement!==$('#pedal')||S.want!=null)$('#pedal').value=S.pedal;$('#pedalV').textContent=S.pedal+'%';
+ $('#clock').textContent=hms(S.t);if(!drag||S.want!=null)$('#pedal').value=S.pedal;$('#pedalV').textContent=Math.round(S.pedal)+'%';
  const T=[['Speed',fx(S.v*MPH,0)+' mph'],['Motor',kw(S.pm),S.pm<-.1?'ok':''],['Battery power',kw(S.pb),S.pb<-.1?'ok':''],['Efficiency now',S.now&&S.pav>.3?fx(S.now)+' mi/kWh':'—',S.now&&S.now<2.6?'warn':''],['Regen limit',fx(S.rl,0)+' kW',S.rl<35?'warn':''],['Battery temp',tf(S.tb),S.tb<2?'warn':''],['Climate',kw(S.pch2+S.pac),S.pch2+S.pac>3?'warn':''],['Distance',fx(S.mi)+' mi']];
  $('#tiles').innerHTML=T.map(([a,b,c=''])=>`<div class="ro ${c}"><small>${a}</small><b>${b}</b></div>`).join('');
  const e=S.e,rows=[['Driving',e.drive,HV],['Recovered',e.regen,GRN],['Cabin climate',e.climate,'#c23b3b'],['Battery temp',e.batt,'#8a5bb5'],['12-volt',e.aux,'#6b8193'],['Brake heat',e.fric,'#7a3b2a'],['Charged',e.chg,BLU]],mx=Math.max(.02,...rows.map(r=>r[1]));
@@ -295,7 +305,7 @@ function panels(){
  else if(S.pfr>1){m=`Friction brakes are working: ${fx(S.pfr,0)} kW is turning into heat.`;c='warn'}
  else if(S.pm<-.3)m=`Slowing down. ${fx(-S.pm,0)} kW is going back to the battery.`;
  else if(S.v>.2)m=S.pm>.2?`Driving at ${fx(S.v*MPH,0)} mph. ${fx(S.pm,0)} kW is going to the motor.`:'Coasting.';
- else m=S.want!=null?'Waiting at the light. The motor uses nothing when it stops.':'Parked. Push the pedal up to drive off.';
+ else m=S.want!=null?'Waiting at the light. The motor uses nothing when it stops.':'Parked. Press the pedal to drive off.';
  const st=$('#status');st.className='status '+c;if(m!==lastS){st.textContent=m;lastS=m}
  inspect();
 }
@@ -303,7 +313,7 @@ build();reset();
 svg.addEventListener('click',e=>{const d=e.target.closest('.dev');if(d)pick(d.dataset.dev,d)});
 svg.addEventListener('keydown',e=>{const d=e.target.closest('.dev');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(d.dataset.dev,d)}});
 let last=performance.now(),acc=1;
-function tick(now){const r=Math.min(.05,(now-last)/1000);last=now;let left=r*speed;const h=S.v>0||S.want!=null||S.pedal>0?.05:.5;while(left>1e-6){const d=Math.min(h,left);step(d);left-=d}
+function tick(now){const r=Math.min(.05,(now-last)/1000);last=now;pedalMove(r);let left=r*speed;const h=S.v>0||S.want!=null||S.pedal>0?.05:.5;while(left>1e-6){const d=Math.min(h,left);step(d);left-=d}
  render(r);acc+=r;if(acc>.2){acc=0;panels()}requestAnimationFrame(tick)}
 requestAnimationFrame(tick);
 window.MIMIC={get S(){return S},step,setSpeed,SC,panels};

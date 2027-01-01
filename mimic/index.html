@@ -130,7 +130,7 @@ kbd{display:inline-block;font:600 11px/1 var(--mono);color:var(--ink-soft);backg
   .side #seat .k{flex-basis:100%}
   .side #seat .row{gap:5px 6px;margin-bottom:8px}
   .side #seat .btn,.side #seat .seg button{padding:5px 9px;font-size:13.5px}
-  .side #seat .sl{min-width:0;gap:6px}
+  .side #seat .sl{min-width:0;flex-basis:100%;gap:6px}
   .side #seat .sl b{min-width:36px;font-size:12px}
   .side #plug{display:grid;grid-template-columns:1fr 1fr;width:100%}
   .side #plug button{border-top:1px solid var(--line);margin-top:-1px}
@@ -211,15 +211,16 @@ kbd{display:inline-block;font:600 11px/1 var(--mono);color:var(--ink-soft);backg
   <section class="ops" id="ops">
     <div class="card pad" id="seat">
       <h3>Driver's seat</h3>
-      <div class="row"><span class="k">Pedal</span><label class="sl"><kbd>S</kbd><input type="range" id="pedal" min="0" max="100" value="0" aria-label="Accelerator pedal" aria-keyshortcuts="w s x"><kbd>W</kbd><b id="pedalV">0%</b></label></div>
-      <div class="row"><span class="k">Slow down</span><button class="btn" id="paddle" aria-keyshortcuts="r">Hold regen paddle<kbd>R</kbd></button><button class="btn" id="brake" aria-keyshortcuts="b">Hold brake<kbd>B</kbd></button><button class="btn" id="horn" aria-keyshortcuts="h">Horn<kbd>H</kbd></button></div>
+      <div class="row"><span class="k">Pedal</span><label class="sl"><input type="range" id="pedal" min="0" max="100" value="0" aria-label="Accelerator pedal" aria-keyshortcuts="w x"><kbd>W</kbd><b id="pedalV">0%</b></label><button class="btn" id="keep" type="button" aria-pressed="false" aria-keyshortcuts="k">Keep pressed<kbd>K</kbd></button></div>
+      <div class="row"><span class="k">Slow down</span><button class="btn" id="paddle" aria-keyshortcuts="r">Hold regen paddle<kbd>R</kbd></button><button class="btn" id="brake" aria-keyshortcuts="s b">Hold brake<kbd>S</kbd></button><button class="btn" id="horn" aria-keyshortcuts="h">Horn<kbd>H</kbd></button></div>
       <div class="row"><span class="k">One-pedal</span><button class="btn" id="opd" aria-pressed="true" aria-label="One-pedal driving" aria-keyshortcuts="o">On</button><kbd>O</kbd></div>
       <div class="row"><span class="k">Hill</span><div class="seg" id="grade"><button data-v="-6">Down</button><button data-v="0">Flat</button><button data-v="6">Up</button></div><kbd>G</kbd></div>
       <div class="row"><span class="k">Climate</span><button class="btn" id="hvac" aria-pressed="true" aria-label="Climate" aria-keyshortcuts="c">On · 70°F</button><kbd>C</kbd></div>
       <div class="row"><span class="k">Outside</span><label class="sl"><kbd>[</kbd><input type="range" id="amb" min="0" max="105" value="65" aria-label="Outside temperature in Fahrenheit" aria-keyshortcuts="[ ]"><kbd>]</kbd><b id="ambV">65°F</b></label></div>
       <div class="row"><span class="k">Plug</span><div class="seg" id="plug"><button data-v="0">None<kbd>0</kbd></button><button data-v="1">120 V<kbd>1</kbd></button><button data-v="2">240 V<kbd>2</kbd></button><button data-v="3">DC fast<kbd>3</kbd></button></div></div>
       <p class="note">The plug only connects when the car has stopped.</p>
-      <p class="note keys"><kbd>W</kbd> and <kbd>S</kbd> press and ease the pedal, <kbd>X</kbd> lifts off. Hold <kbd>R</kbd>, <kbd>B</kbd> or <kbd>H</kbd>. <kbd>G</kbd> steps through the hills.</p>
+      <p class="note">Let go of the pedal and it springs back. Keep pressed holds it for cruising.</p>
+      <p class="note keys">Hold <kbd>W</kbd> to speed up, <kbd>S</kbd> to brake. <kbd>X</kbd> lifts a kept pedal. <kbd>G</kbd> steps through the hills.</p>
     </div>
     <div class="card pad">
       <h3>Scenarios</h3>
@@ -241,6 +242,6 @@ kbd{display:inline-block;font:600 11px/1 var(--mono);color:var(--ink-soft);backg
 </main>
 <!-- ?v= is the start of each file's SHA-1: change it with the file, so nobody gets a new page with an old script -->
 <script src="../sound.js?v=f918ff57"></script>
-<script src="mimic.js?v=2c97c84e"></script>
+<script src="mimic.js?v=40796128"></script>
 </body>
 </html>
