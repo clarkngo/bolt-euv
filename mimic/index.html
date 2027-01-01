@@ -121,7 +121,21 @@ kbd{display:inline-block;font:600 11px/1 var(--mono);color:var(--ink-soft);backg
   .side #seat .k{flex-basis:100%}
   .side #seat .row{gap:6px 8px}
 }
-@media(max-width:760px){#side{display:none}}
+/* narrow windows: a slimmer seat, and the drawing scrolls sideways */
+@media(min-width:500px) and (max-width:760px){
+  .side .stage{grid-template-columns:minmax(0,1fr) 216px;align-items:start;gap:10px}
+  .side .scene-panel{padding:8px}
+  .side #scene{min-width:660px}
+  .side #seat{padding:12px}
+  .side #seat .k{flex-basis:100%}
+  .side #seat .row{gap:5px 6px;margin-bottom:8px}
+  .side #seat .btn,.side #seat .seg button{padding:5px 9px;font-size:13.5px}
+  .side #seat .sl{min-width:0;gap:6px}
+  .side #seat .sl b{min-width:36px;font-size:12px}
+  .side #plug{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .side #plug button{border-top:1px solid var(--line);margin-top:-1px}
+}
+@media(max-width:499px){#side{display:none}}
 
 /* operator area */
 .ops{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.1fr);gap:14px}
@@ -225,7 +239,8 @@ kbd{display:inline-block;font:600 11px/1 var(--mono);color:var(--ink-soft);backg
     <div class="card pad"><h3>Where the energy went</h3><div id="book"></div></div>
   </section>
 </main>
-<script src="../sound.js"></script>
-<script src="mimic.js"></script>
+<!-- ?v= is the start of each file's SHA-1: change it with the file, so nobody gets a new page with an old script -->
+<script src="../sound.js?v=f918ff57"></script>
+<script src="mimic.js?v=2c97c84e"></script>
 </body>
 </html>
