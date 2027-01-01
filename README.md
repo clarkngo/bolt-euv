@@ -7,7 +7,7 @@ My white 2023 Chevrolet Bolt EUV LT, drawn in code two ways.
 | Page | What it is |
 |---|---|
 | [3D machine and blueprint](https://clarkngo.github.io/bolt-euv/) | The whole car built from Three.js parts. Turn it, explode it, cut it open to watch power run in Drive, Regen and Charge, or flip it to a blueprint with callouts and dimensions. |
-| [Power-flow mimic](https://clarkngo.github.io/bolt-euv/mimic/) | A live cutaway you can drive, brake, heat and plug in, with four scenarios: city blocks, winter highway, downhill on a full battery, and a cold fast charge. |
+| [Power-flow mimic](https://clarkngo.github.io/bolt-euv/mimic/) | A live cutaway you can drive, brake, heat and plug in, with four scenarios: city blocks, winter highway, downhill on a full battery, and a cold fast charge. The driver's seat has hotkeys (shown on each control) and can sit beside the diagram: press V. |
 
 Both pages have sound, on by default (most browsers hold it until your first click or key press): the steady spaceship-like hum the Bolt makes at low speed (rebuilt from notes measured in a clip of [@Nebula1701's](https://www.youtube.com/@Nebula1701) Bolt EUV video, about 588, 658 and 980 Hz), a soft rev as it pulls away, tires and wind, brakes, contactors, the plug-in horn chirp and a horn. There is a separate Music button with an original night-drive loop. It is all synthesized in [`sound.js`](sound.js) with Web Audio, not recorded from the car.
 

@@ -92,7 +92,8 @@ main{max-width:1320px;margin:0 auto;padding:16px max(2.5vw,10px) 40px;display:gr
 .sl b{font:600 13px var(--mono);min-width:52px;text-align:right}
 .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-#plug button{padding:7px 9px;white-space:nowrap;font-size:14px}
+#plug kbd{margin-left:4px;padding:2px 3px}
+#plug button{padding:7px 7px;white-space:nowrap;font-size:14px}
 .ic[aria-pressed=true] .no,.ic[aria-pressed=false] .yes{display:none}
 .topnav .ic{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.22);background:none;color:inherit;border-radius:999px;padding:5px 12px;min-height:34px;font-size:14px;cursor:pointer}
 .topnav .ic[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--navy)}
@@ -104,6 +105,23 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .dev{cursor:pointer;outline:none}
 .dev:hover,.dev:focus-visible{filter:drop-shadow(0 0 3px rgba(200,161,90,.95))}
 .dev.sel{filter:drop-shadow(0 0 5px #c8a15a) drop-shadow(0 0 2px #c8a15a)}
+
+kbd{display:inline-block;font:600 11px/1 var(--mono);color:var(--ink-soft);background:var(--panel-2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:3px 5px;vertical-align:1px}
+.btn kbd,.seg kbd{margin-left:6px}
+.seg button[aria-pressed="true"] kbd,.btn[aria-pressed="true"] kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}
+@media(hover:none) and (pointer:coarse){kbd,.keys{display:none}}
+
+/* driver's seat beside the diagram */
+.stage{display:grid;gap:14px}
+@media(min-width:761px){
+  main.side{max-width:1720px}
+  .side .stage{grid-template-columns:minmax(0,1fr) minmax(290px,340px);align-items:start}
+  .side .ops{grid-template-columns:minmax(0,1.25fr) minmax(0,1.1fr)}
+  .side .ops>:last-child{grid-column:auto}
+  .side #seat .k{flex-basis:100%}
+  .side #seat .row{gap:6px 8px}
+}
+@media(max-width:760px){#side{display:none}}
 
 /* operator area */
 .ops{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.1fr);gap:14px}
@@ -165,25 +183,29 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
     <div class="seg" id="speed"><button data-s="0" aria-pressed="false">Pause</button><button data-s="1" aria-pressed="true">1×</button><button data-s="10" aria-pressed="false">10×</button><button data-s="120" aria-pressed="false">120×</button></div>
     <label class="chk"><input type="checkbox" id="tags" checked> Show labels</label>
     <label class="chk"><input type="checkbox" id="truth"> Show true range</label>
+    <button class="btn" id="side" type="button" aria-pressed="false" aria-keyshortcuts="v">Controls beside diagram<kbd>V</kbd></button>
     <button class="btn" id="reset">Reset car</button>
     <div class="clock"><span class="lbl">Trip time</span><b id="clock">0:00:00</b></div>
   </section>
+  <div class="stage" id="stage">
   <section class="card scene-panel" aria-label="Cutaway of the car">
     <div class="scroll" id="scroll"><svg id="scene" viewBox="0 0 1200 730" role="group" aria-label="Cutaway of a white Bolt EUV: charge port, on-board charger, inverter, motor, battery, 12-volt system and the three coolant loops"></svg></div>
     <p class="swipe">Swipe sideways to see the whole car.</p>
     <div class="status" id="status" role="status" aria-live="polite"></div>
   </section>
-  <section class="ops">
-    <div class="card pad">
+  </div>
+  <section class="ops" id="ops">
+    <div class="card pad" id="seat">
       <h3>Driver's seat</h3>
-      <div class="row"><span class="k">Pedal</span><label class="sl"><input type="range" id="pedal" min="0" max="100" value="0" aria-label="Accelerator pedal"><b id="pedalV">0%</b></label></div>
-      <div class="row"><span class="k">Slow down</span><button class="btn" id="paddle">Hold regen paddle</button><button class="btn" id="brake">Hold brake</button><button class="btn" id="horn">Horn</button></div>
-      <div class="row"><span class="k">One-pedal</span><button class="btn" id="opd" aria-pressed="true">On</button></div>
-      <div class="row"><span class="k">Hill</span><div class="seg" id="grade"><button data-v="-6">Down</button><button data-v="0">Flat</button><button data-v="6">Up</button></div></div>
-      <div class="row"><span class="k">Climate</span><button class="btn" id="hvac" aria-pressed="true">On · 70°F</button></div>
-      <div class="row"><span class="k">Outside</span><label class="sl"><input type="range" id="amb" min="0" max="105" value="65" aria-label="Outside temperature in Fahrenheit"><b id="ambV">65°F</b></label></div>
-      <div class="row"><span class="k">Plug</span><div class="seg" id="plug"><button data-v="0">None</button><button data-v="1">120 V</button><button data-v="2">240 V</button><button data-v="3">DC fast</button></div></div>
+      <div class="row"><span class="k">Pedal</span><label class="sl"><kbd>S</kbd><input type="range" id="pedal" min="0" max="100" value="0" aria-label="Accelerator pedal" aria-keyshortcuts="w s x"><kbd>W</kbd><b id="pedalV">0%</b></label></div>
+      <div class="row"><span class="k">Slow down</span><button class="btn" id="paddle" aria-keyshortcuts="r">Hold regen paddle<kbd>R</kbd></button><button class="btn" id="brake" aria-keyshortcuts="b">Hold brake<kbd>B</kbd></button><button class="btn" id="horn" aria-keyshortcuts="h">Horn<kbd>H</kbd></button></div>
+      <div class="row"><span class="k">One-pedal</span><button class="btn" id="opd" aria-pressed="true" aria-label="One-pedal driving" aria-keyshortcuts="o">On</button><kbd>O</kbd></div>
+      <div class="row"><span class="k">Hill</span><div class="seg" id="grade"><button data-v="-6">Down</button><button data-v="0">Flat</button><button data-v="6">Up</button></div><kbd>G</kbd></div>
+      <div class="row"><span class="k">Climate</span><button class="btn" id="hvac" aria-pressed="true" aria-label="Climate" aria-keyshortcuts="c">On · 70°F</button><kbd>C</kbd></div>
+      <div class="row"><span class="k">Outside</span><label class="sl"><kbd>[</kbd><input type="range" id="amb" min="0" max="105" value="65" aria-label="Outside temperature in Fahrenheit" aria-keyshortcuts="[ ]"><kbd>]</kbd><b id="ambV">65°F</b></label></div>
+      <div class="row"><span class="k">Plug</span><div class="seg" id="plug"><button data-v="0">None<kbd>0</kbd></button><button data-v="1">120 V<kbd>1</kbd></button><button data-v="2">240 V<kbd>2</kbd></button><button data-v="3">DC fast<kbd>3</kbd></button></div></div>
       <p class="note">The plug only connects when the car has stopped.</p>
+      <p class="note keys"><kbd>W</kbd> and <kbd>S</kbd> press and ease the pedal, <kbd>X</kbd> lifts off. Hold <kbd>R</kbd>, <kbd>B</kbd> or <kbd>H</kbd>. <kbd>G</kbd> steps through the hills.</p>
     </div>
     <div class="card pad">
       <h3>Scenarios</h3>

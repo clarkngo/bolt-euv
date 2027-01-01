@@ -191,7 +191,8 @@ function sync(){$('#opd').textContent=S.opd?'On':'Off';$('#opd').setAttribute('a
 function manual(){if(S.want!=null||drv){S.want=null;drv=null;addLog('You have the wheel. Scenario driver off.')}}
 function unplug(){if(S.plug){S.plug=0;addLog('Unplugged.');sync()}}
 $('#pedal').oninput=e=>{manual();if(+e.target.value>0)unplug();S.pedal=+e.target.value;if(speed===0||speed===120)setSpeed(1)};
-for(const id of['paddle','brake']){const b=$('#'+id),on=v=>{if(hold[id]===v)return;if(v){manual();S.pedal=0}hold[id]=v;b.classList.toggle('on',v)};
+const HOLD={};
+for(const id of['paddle','brake']){const b=$('#'+id),on=HOLD[id]=v=>{if(hold[id]===v)return;if(v){manual();S.pedal=0}hold[id]=v;b.classList.toggle('on',v)};
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);on(true)};b.onpointerup=b.onpointercancel=b.onblur=()=>on(false);b.oncontextmenu=e=>e.preventDefault();
  b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();on(true)}};b.onkeyup=()=>on(false)}
 $('#opd').onclick=()=>{S.opd=!S.opd;addLog('One-pedal driving '+(S.opd?'on.':'off. The car now coasts when you lift.'));sync()};
@@ -205,8 +206,25 @@ $('#tags').onchange=e=>svg.classList.toggle('nolabels',!e.target.checked);
 $('#truth').onchange=e=>svg.classList.toggle('truth',e.target.checked);
 $('#reset').onclick=()=>{reset();setSpeed(1)};
 const snd=boltAudio($('#sound'),$('#music'),s=>S.plug?s.plug():s.start());
-{const b=$('#horn'),on=v=>{if(v)snd.on(true);if(snd.s)snd.s.horn(v);b.classList.toggle('on',v)};b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);on(true)};b.onpointerup=b.onpointercancel=b.onblur=()=>on(false);b.oncontextmenu=e=>e.preventDefault();
+{const b=$('#horn'),on=HOLD.horn=v=>{if(v)snd.on(true);if(snd.s)snd.s.horn(v);b.classList.toggle('on',v)};b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);on(true)};b.onpointerup=b.onpointercancel=b.onblur=()=>on(false);b.oncontextmenu=e=>e.preventDefault();
  b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();on(true)}};b.onkeyup=()=>on(false)}
+
+/* ---------- hotkeys: the same controls, by key ---------- */
+const slide=(id,v)=>{const e=$(id);e.value=v;e.oninput({target:e})};
+const pedalTo=v=>{v=clamp(v,0,100);if(v===0&&S.pedal===0&&S.want==null)return;slide('#pedal',v);$('#pedalV').textContent=v+'%'};
+const HOLDKEY={r:'paddle',b:'brake',h:'horn'},down=new Set();
+const STEP={w:()=>pedalTo(Math.round(S.pedal)+5),s:()=>pedalTo(Math.round(S.pedal)-5),'[':()=>slide('#amb',+$('#amb').value-5),']':()=>slide('#amb',+$('#amb').value+5)};
+const TAP={x:()=>pedalTo(0),o:()=>$('#opd').click(),c:()=>$('#hvac').click(),g:()=>{S.grade={'-6':0,0:6,6:-6}[S.grade]??0;sync()},v:()=>$('#side').offsetParent&&$('#side').click()};
+for(const n of[0,1,2,3])TAP[n]=()=>$(`#plug [data-v="${n}"]`).click();
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();
+ if(HOLDKEY[k]){if(!e.repeat&&!down.has(k)){down.add(k);HOLD[HOLDKEY[k]](true)}}else if(STEP[k])STEP[k]();else if(TAP[k]){if(!e.repeat)TAP[k]()}else return;e.preventDefault()});
+const letGo=k=>{if(down.delete(k))HOLD[HOLDKEY[k]](false)};
+addEventListener('keyup',e=>letGo(e.key.toLowerCase()));addEventListener('blur',()=>[...down].forEach(letGo));document.addEventListener('visibilitychange',()=>document.hidden&&[...down].forEach(letGo));
+
+/* ---------- view: driver's seat under the diagram or beside it ---------- */
+function setSide(v){const seat=$('#seat');$('main').classList.toggle('side',v);$('#side').setAttribute('aria-pressed',v);v?$('#stage').append(seat):$('#ops').prepend(seat);try{localStorage.setItem('bolt-side',v?1:0)}catch{}}
+$('#side').onclick=()=>setSide(!$('main').classList.contains('side'));
+try{if(localStorage.getItem('bolt-side')==='1')setSide(true)}catch{}
 
 /* ---------- inspector ---------- */
 const kw=v=>fx(v)+' kW',tf=c=>fx(F(c),0)+'°F';
