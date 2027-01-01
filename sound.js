@@ -1,5 +1,6 @@
 /* Bolt EUV sounds, synthesized live with Web Audio. Nothing here is a recording.
    set(state) shapes the steady sounds every frame; the other methods are one-shots. */
+const HUM_HZ=1.00552,HUM=[[571,0.06],[572,0.072],[573,0.075],[574,0.074],[575,0.148],[576,0.155],[577,0.122],[578,0.201],[579,0.22],[581,0.459],[582,0.573],[583,0.12],[584,0.489],[585,0.727],[586,0.3],[587,0.253],[588,0.34],[589,1.0],[590,0.148],[591,0.331],[592,0.551],[593,0.193],[594,0.117],[596,0.145],[597,0.103],[632,0.062],[633,0.062],[640,0.071],[641,0.108],[642,0.342],[643,0.145],[644,0.607],[645,0.125],[646,0.27],[647,0.478],[648,0.182],[649,0.327],[650,0.065],[651,0.407],[652,0.463],[653,0.219],[654,0.195],[657,0.122],[658,0.222],[660,0.109],[661,0.459],[662,0.071],[663,0.07],[664,0.176],[665,0.085],[667,0.262],[668,0.109],[669,0.186],[670,0.136],[961,0.033],[962,0.049],[963,0.063],[964,0.047],[965,0.044],[966,0.037],[967,0.058],[968,0.067],[970,0.054],[971,0.045],[974,0.046],[977,0.067],[978,0.047],[979,0.041],[980,0.059],[981,0.077],[983,0.052],[984,0.035],[986,0.045],[987,0.054],[990,0.036]];
 window.BoltSound=class{
  constructor(ctx){
   const c=this.c=ctx||new(window.AudioContext||window.webkitAudioContext)();
@@ -10,7 +11,9 @@ window.BoltSound=class{
   // soften the loop point so the noise doesn't tick every three seconds
   const f=2000;for(let i=0;i<f;i++){const t=i/f;d[n-f+i]=d[n-f+i]*(1-t)+d[i]*t}
   const lp=(v,q=.7)=>this.flt('lowpass',v,q),bp=(v,q)=>this.flt('bandpass',v,q);
-  this.ship=this.spaceship();
+  const hb=this.humLoop();this.hum=this.loop(hb,lp(4000));
+  // the rev: the same wobble an octave down, gliding up as the car gathers speed, over a soft motor whir
+  this.rev=this.loop(hb,lp(2200));this.whir=this.voice([['triangle',1,.8],['sine',2,.35],['sine',3.01,.12]],lp(1900));this.whir.f.value=150;
   this.road=this.noise(lp(320));this.wind=this.noise(bp(900,.5));this.rub=this.noise(bp(2100,1.4));this.air=this.noise(bp(620,.6));this.fan=this.noise(bp(1100,1.1));
   this.charge=this.voice([['sine',1,1],['sine',2,.5],['sine',4,.12]],lp(700));this.charge.f.value=120;
   this.hornV=this.voice([['sawtooth',1,.6],['sawtooth',1.26,.6],['square',1.003,.2]],bp(1250,.55));this.hornV.f.value=415;
@@ -20,20 +23,23 @@ window.BoltSound=class{
  voice(parts,fl){const c=this.c,f=c.createConstantSource();f.offset.value=100;f.start();
   for(const[type,mul,lv]of parts){const o=c.createOscillator(),m=c.createGain(),g=c.createGain();o.type=type;o.frequency.value=0;m.gain.value=mul;f.connect(m);m.connect(o.frequency);g.gain.value=lv;o.connect(g);g.connect(fl);o.start()}
   return{g:this.wrap(fl).gain,f:f.offset,fl}}
- /* A hovering sci-fi chord: detuned pairs that drift against each other, a slow sweep, breathy air and a long echo. */
- spaceship(){const c=this.c,mix=c.createGain(),lfo=(hz,depth,p)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=hz;g.gain.value=depth;o.connect(g);g.connect(p);o.start()};
-  [[220,.5,.11],[221.1,.5,.17],[329.6,.42,.13],[331,.36,.23],[440,.3,.19],[554.4,.24,.29],[556.5,.2,.16],[659.3,.16,.37],[880,.1,.31],[1108.7,.06,.43]].forEach(([f,l,r],i)=>{const o=c.createOscillator(),g=c.createGain();o.type=i<2?'triangle':'sine';o.frequency.value=f;g.gain.value=l*.7;lfo(r,l*.3,g.gain);lfo(.55,f*.0018,o.frequency);o.connect(g);g.connect(mix);o.start()});
-  const a=c.createBufferSource(),ab=this.flt('bandpass',990,7),ag=c.createGain();a.buffer=this.noiseBuf;a.loop=true;ag.gain.value=.3;a.connect(ab);ab.connect(ag);ag.connect(mix);a.start();lfo(.21,260,ab.frequency);
-  const n1=this.flt('notch',520,1.1),n2=this.flt('notch',300,1.3);lfo(.16,230,n1.frequency);lfo(.11,90,n2.frequency);mix.connect(n1);n1.connect(n2);
-  const len=c.sampleRate*2.2,ir=c.createBuffer(2,len,c.sampleRate);for(let k=0;k<2;k++){const d=ir.getChannelData(k);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
-  const cv=this.verb=c.createConvolver(),wet=c.createGain(),g=c.createGain();cv.buffer=ir;wet.gain.value=.55;g.gain.value=0;n2.connect(g);n2.connect(cv);cv.connect(wet);wet.connect(g);g.connect(this.out);return g.gain}
+ /* The Bolt's low-speed hum, built from notes measured in a recording of the car: [harmonic, level] on a loop that
+   repeats about once a second. They bunch up near 588, 658 and 980 Hz and beat against each other. */
+ humLoop(){const c=this.c,n=Math.round(c.sampleRate/HUM_HZ),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);
+  HUM.forEach(([k,a],i)=>{const w=2*Math.PI*k/n,p=i*i*2.399963;for(let j=0;j<n;j++)d[j]+=a*Math.sin(w*j+p)});let m=0;for(const x of d)m=Math.max(m,Math.abs(x));for(let j=0;j<n;j++)d[j]/=m;return b}
+ loop(buf,fl){const s=this.c.createBufferSource();s.buffer=buf;s.loop=true;s.start();s.connect(fl);return{g:this.wrap(fl).gain,r:s.playbackRate}}
  noise(fl){const s=this.c.createBufferSource();s.buffer=this.noiseBuf;s.loop=true;s.start(0,Math.random()*2);s.connect(fl);return{g:this.wrap(fl).gain,fl}}
  enable(v){this.on=v;if(v)this.c.resume();this.out.gain.setTargetAtTime(v?.9:0,this.c.currentTime,.04)}
- /* v: m/s, pfr: brake heat kW, pin: charging kW, dc: fast charging, air: climate kW, quiet: mute driving sounds */
- set({v=0,pfr=0,pin=0,dc=false,air=0,quiet=false}){
+ /* v: m/s, pm: motor kW (negative = regen), ready: in gear, pfr: brake heat kW, pin: charging kW, dc: fast charging, air: climate kW, quiet: mute driving sounds */
+ set({v=0,pm=0,ready=v>.15,pfr=0,pin=0,dc=false,air=0,quiet=false}){
   const t=this.c.currentTime,to=(p,x,k=.07)=>p.setTargetAtTime(x,t,k),go=!quiet&&v>.15?1:0,mph=v*2.237;
-  // the spaceship hum: always the same pitch. Only its loudness changes, and it is gone by 20 mph
-  to(this.ship,go*Math.min(1,.45+v/5)*.3*Math.max(0,Math.min(1,(20-mph)/5)),.25);
+  // the hum keeps its own pitch, plays even at a standstill in gear, and is gone by 20 mph
+  const near=Math.max(0,Math.min(1,(20-mph)/6)),load=Math.min(1,Math.abs(pm)/55);
+  to(this.hum.g,!quiet&&ready?.3*near*(.75+.25*Math.min(1,v/2)):0,.2);
+  // the rev climbs quickly at first, then levels off
+  const up=1-Math.exp(-v/11);
+  to(this.rev.r,.5+.42*up,.12);to(this.rev.g,go*Math.min(1,v/1.5)*(.05+.17*load)*(mph<25?1:Math.max(.25,1-(mph-25)/40)),.12);
+  to(this.whir.f,130+330*up,.12);to(this.whir.g,go*Math.min(1,v/2)*(.02+.085*load),.12);
   to(this.road.g,go*Math.min(.3,v*.0085));to(this.road.fl.frequency,180+v*14);to(this.wind.g,go*Math.min(.16,v*v*.00016));
   to(this.rub.g,go*Math.min(.22,pfr*.012));
   to(this.charge.g,!quiet&&pin>0?.035+(dc?.03:0):0,.3);to(this.fan.g,!quiet&&pin>0?(dc?.07:pin>5?.03:.012):0,.6);
